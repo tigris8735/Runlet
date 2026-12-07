@@ -22,4 +22,4 @@ services:
     runtime: static
     rootDir: frontend
     staticPublishPath: .
-    buildCommand: "
+    buildCommand: ""
