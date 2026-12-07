@@ -1,7 +1,6 @@
-// адрес бэкенда - на локалке это localhost, на render поменяй на свой url после деплоя
 const apiUrl = window.location.hostname.includes("localhost") || window.location.hostname === "127.0.0.1"
     ? "http://localhost:8000"  // локальная разработка - бэкенд на 8000 порту
-    : "https://ВАШ-БЭКЕНД.onrender.com"  // после деплоя поменяй на свой url
+    : "https://runlet-backend.onrender.com"  
 
 // функция сохраняет пользователя в localStorage браузера
 function setUser(user) {
