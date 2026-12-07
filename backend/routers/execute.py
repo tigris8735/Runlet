@@ -9,8 +9,8 @@ router = APIRouter(prefix="/execute", tags=["execute"])  # создаем роу
 
 
 class ExecuteBody(BaseModel):  # модель тела запроса для вызова функции
-    user_id: int  # id пользователя который вызывает (он же платит)
-    input_data: dict = {}  # входные данные для функции (по умолчанию пустой словарь)
+    user_id: int  # id пользователя который вызывает 
+    input_data: dict = {}  # входные данные для функции 
 
 
 @router.post("/{function_id}")  # обрабатываем post запрос на /execute/{function_id}
@@ -18,15 +18,23 @@ def execute_function(function_id: int, body: ExecuteBody):  # выполняет
     func = fetchone("select id, user_id, name, code, price from functions where id = %s", (function_id,))  # ищем функцию по id
     if not func:  # если функции нет
         raise HTTPException(status_code=404, detail="функция не найдена")  # возвращаем 404
-    ok, err, new_balance = spend_credits(body.user_id, func["price"], function_id)  # списываем кредиты до запуска
+    
+    # списываем кредиты до запуска, чтобы нельзя было запустить бесконечный цикл бесплатно
+    ok, err, new_balance = spend_credits(body.user_id, func["price"], function_id)  # списываем кредиты
     if not ok:  # если кредитов не хватило или пользователя нет
         raise HTTPException(status_code=402, detail=err)  # возвращаем 402 payment required
-    result = run_user_function(func["code"], func["name"], body.input_data)  # запускаем код в отдельном процессе
+        
+    # запускаем код в отдельном изолированном процессе
+    result = run_user_function(func["code"], func["name"], body.input_data)  # запускаем код
+    
     if result.get("ok"):  # если код выполнился без ошибок
         output = result.get("result")  # забираем результат работы функции
-        execute("insert into calls (function_id, user_id, input_data, output_data, status) values (%s, %s, %s, %s, %s)", (function_id, body.user_id, json.dumps(body.input_data), json.dumps(output, default=str), "success"))  # пишем успешный вызов в историю
+        # записываем успешный вызов в историю
+        execute("insert into calls (function_id, user_id, input_data, output_data, status) values (%s, %s, %s, %s, %s)", (function_id, body.user_id, json.dumps(body.input_data), json.dumps(output, default=str), "success"))  # пишем в базу
         return {"ok": True, "result": output, "credits_left": new_balance}  # возвращаем результат и остаток кредитов
+        
     else:  # если код упал или не уложился в таймаут
         err_msg = result.get("error", "неизвестная ошибка")  # забираем текст ошибки
-        execute("insert into calls (function_id, user_id, input_data, output_data, status) values (%s, %s, %s, %s, %s)", (function_id, body.user_id, json.dumps(body.input_data), None, "error"))  # пишем вызов с ошибкой в историю
+        # записываем вызов с ошибкой в историю (кредиты все равно списаны так как попытка была)
+        execute("insert into calls (function_id, user_id, input_data, output_data, status) values (%s, %s, %s, %s, %s)", (function_id, body.user_id, json.dumps(body.input_data), None, "error"))  # пишем в базу
         return {"ok": False, "error": err_msg, "credits_left": new_balance}  # возвращаем ошибку и остаток кредитов
