@@ -1,0 +1,50 @@
+<!doctype html>  <!-- говорим что это html5 -->
+<html lang="ru">  <!-- язык русский -->
+<head>  <!-- служебная часть страницы -->
+    <meta charset="utf-8">  <!-- кодировка чтобы кириллица не ломалась -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- чтобы на телефонах было нормально -->
+    <title>Runlet — вход</title>  <!-- заголовок вкладки -->
+    <link rel="stylesheet" href="style.css">  <!-- подключаем стили -->
+</head>
+<body>  <!-- видимая часть страницы -->
+    <div class="container center">  <!-- контейнер с центрированием -->
+        <h1>Runlet</h1>  <!-- название проекта -->
+        <p class="muted">платформа функций как сервисов</p>  <!-- подзаголовок -->
+        <input id="email" type="email" placeholder="твой email">  <!-- поле для email -->
+        <button id="loginBtn">войти</button>  <!-- кнопка входа -->
+        <p id="error" class="error"></p>  <!-- место для показа ошибок -->
+    </div>
+    <script src="script.js"></script>  <!-- подключаем общие помощники -->
+    <script>
+        // если пользователь уже вошел - сразу на главную
+        if (getUser()) window.location.href = "index.html"  // проверяем localStorage и редиректим
+        
+        // находим элементы на странице по их id
+        const emailInput = document.getElementById("email")  // поле ввода email
+        const loginBtn = document.getElementById("loginBtn")  // кнопка входа
+        const errorEl = document.getElementById("error")  // место для ошибки
+        
+        // вешаем обработчик клика на кнопку
+        loginBtn.addEventListener("click", async () => {  // async потому что внутри await
+            errorEl.textContent = ""  // очищаем старую ошибку
+            const email = emailInput.value.trim()  // берем значение поля и обрезаем пробелы
+            if (!email) {  // если пусто
+                errorEl.textContent = "введи email"  // показываем подсказку
+                return  // выходим из обработчика
+            }
+            try {  // пытаемся войти
+                const user = await apiPost("/users/login", { email: email })  // шлем запрос на бэкенд
+                setUser(user)  // сохраняем пользователя в браузере
+                window.location.href = "index.html"  // уходим на главную
+            } catch (err) {  // если что-то пошло не так
+                errorEl.textContent = err.message  // показываем текст ошибки от сервера
+            }
+        })
+        
+        // поддержка enter в поле email - чтобы не кликать по кнопке
+        emailInput.addEventListener("keydown", (e) => {  // слушаем нажатия клавиш
+            if (e.key === "Enter") loginBtn.click()  // если нажат enter - нажимаем кнопку
+        })
+    </script>
+</body>
+</html>

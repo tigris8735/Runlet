@@ -1,0 +1,26 @@
+services:
+  # бэкенд - python fastapi веб-сервис
+  - type: web
+    name: runlet-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  # фронтенд - статический сайт из html/css/js
+  - type: web
+    name: runlet-frontend
+    runtime: static
+    plan: free
+    rootDir: frontend
+    staticPublishPath: .
+    buildCommand: ""

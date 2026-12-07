@@ -1,0 +1,156 @@
+* {  /* применяем ко всем элементам */
+    box-sizing: border-box;  /* ширина включает отступы и рамку - так удобнее */
+    margin: 0;  /* убираем внешние отступы по умолчанию */
+    padding: 0;  /* убираем внутренние отступы по умолчанию */
+}
+
+body {  /* стили всей страницы */
+    background: #0e1117;  /* темный фон */
+    color: #e6e6e6;  /* светлый текст */
+    font-family: monospace, monospace;  /* моноширинный шрифт - "хакерский" вид */
+    padding: 20px;  /* отступы от краев окна */
+    line-height: 1.6;  /* межстрочный интервал для читаемости */
+}
+
+.container {  /* основной контейнер контента */
+    max-width: 800px;  /* ограничиваем ширину */
+    margin: 0 auto;  /* центрируем по горизонтали */
+}
+
+.center {  /* для страницы входа */
+    text-align: center;  /* выравниваем текст по центру */
+    padding-top: 100px;  /* отступ сверху чтобы не прилипало к краю */
+}
+
+h1 {  /* главный заголовок */
+    color: #6ee7b7;  /* зеленый - цвет runlet */
+    margin-bottom: 10px;  /* отступ снизу */
+}
+
+h2 {  /* подзаголовки */
+    color: #93c5fd;  /* голубой */
+    margin: 20px 0 10px;  /* отступы сверху и снизу */
+}
+
+h3 {  /* заголовки третьего уровня */
+    color: #fbbf24;  /* желтый */
+    margin: 20px 0 10px;
+}
+
+a {  /* все ссылки */
+    color: #93c5fd;  /* голубые */
+    text-decoration: none;  /* без подчеркивания */
+}
+
+a:hover {  /* при наведении на ссылку */
+    text-decoration: underline;  /* появляется подчеркивание */
+}
+
+.header {  /* шапка страницы */
+    display: flex;  /* элементы в одну строку */
+    justify-content: space-between;  /* разносим по краям */
+    align-items: center;  /* выравниваем по центру вертикали */
+    margin-bottom: 20px;
+    border-bottom: 1px solid #333;  /* тонкая линия снизу */
+    padding-bottom: 15px;
+}
+
+.row {  /* горизонтальный ряд элементов */
+    display: flex;  /* в одну строку */
+    gap: 10px;  /* отступ между элементами */
+    margin: 20px 0;
+    align-items: center;
+}
+
+input, textarea, button {  /* общее для полей и кнопок */
+    font-family: monospace, monospace;  /* тот же моноширинный шрифт */
+    font-size: 14px;  /* одинаковый размер */
+}
+
+input, textarea {  /* поля ввода и текстовые области */
+    background: #1a1f2e;  /* темный фон полей */
+    color: #e6e6e6;  /* светлый текст */
+    border: 1px solid #333;  /* тонкая рамка */
+    border-radius: 4px;  /* скругленные углы */
+    padding: 10px;  /* отступы внутри */
+    width: 100%;  /* на всю ширину контейнера */
+    margin: 5px 0;  /* небольшие отступы сверху и снизу */
+}
+
+textarea {  /* только для текстовых областей */
+    resize: vertical;  /* растягивать можно только вниз */
+}
+
+button, .button {  /* кнопки и ссылки-кнопки */
+    background: #6ee7b7;  /* зеленый фон */
+    color: #0e1117;  /* темный текст */
+    border: none;  /* без рамки */
+    border-radius: 4px;
+    padding: 10px 20px;
+    cursor: pointer;  /* курсор-рука при наведении */
+    font-weight: bold;  /* жирный текст */
+    text-decoration: none;  /* без подчеркивания для ссылок-кнопок */
+    display: inline-block;  /* чтобы ссылка вела себя как кнопка */
+}
+
+button:hover, .button:hover {  /* при наведении */
+    background: #34d399;  /* чуть темнее */
+}
+
+button.small {  /* маленькие кнопки */
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+button.danger {  /* кнопка удаления */
+    background: #ef4444;  /* красная */
+    color: white;
+    margin-top: 20px;  /* отступ сверху */
+}
+
+button.danger:hover {
+    background: #dc2626;
+}
+
+.muted {  /* приглушенный серый текст */
+    color: #888;
+    font-size: 13px;
+}
+
+.error {  /* сообщения об ошибках */
+    color: #ef4444;  /* красные */
+    min-height: 20px;  /* резервируем место чтобы не "прыгало" */
+    margin: 10px 0;
+}
+
+.card {  /* карточка функции в списке */
+    background: #1a1f2e;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 15px;
+    margin: 10px 0;
+    display: flex;  /* имя слева, цена справа */
+    justify-content: space-between;
+    align-items: center;
+}
+
+.list {  /* контейнер списка */
+    margin-top: 20px;
+}
+
+.code {  /* блок кода и результатов */
+    background: #1a1f2e;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 15px;
+    overflow-x: auto;  /* если длинно - горизонтальный скролл */
+    font-size: 13px;
+    white-space: pre-wrap;  /* переносим длинные строки */
+    word-break: break-all;  /* ломаем длинные слова */
+}
+
+.balance {  /* баланс кредитов в шапке */
+    color: #6ee7b7;  /* зеленый */
+    font-weight: bold;
+    margin-right: 15px;  /* отступ до кнопки выхода */
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runlet — функция</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Runlet</h1>
+            <a href="index.html" class="button small">← назад</a>
+        </div>
+        
+        <!-- режим создания новой функции -->
+        <div id="createMode" style="display:none">  <!-- изначально скрыт -->
+            <h2>новая функция</h2>
+            <input id="fName" placeholder="имя функции (например run)">  <!-- имя -->
+            <input id="fDesc" placeholder="описание (необязательно)">  <!-- описание -->
+            <textarea id="fCode" rows="10" placeholder="def run(data):&#10;    return {'result': data.get('x', 0) * 2}"></textarea>  <!-- код -->
+            <input id="fPrice" type="number" value="1" min="1" placeholder="цена за вызов">  <!-- цена -->
+            <button id="createBtn">создать</button>  <!-- кнопка создания -->
+            <p id="createError" class="error"></p>  <!-- место для ошибок -->
+            <p class="muted">код проверяется на безопасность перед сохранением. разрешены только функции без импортов.</p>
+        </div>
+        
+        <!-- режим просмотра и вызова существующей функции -->
+        <div id="viewMode" style="display:none">  <!-- изначально скрыт -->
+            <h2 id="viewName"></h2>  <!-- имя функции -->
+            <p id="viewDesc" class="muted"></p>  <!-- описание -->
+            <p class="muted">цена за вызов: <span id="viewPrice"></span> кредитов</p>  <!-- цена -->
+            <pre id="viewCode" class="code"></pre>  <!-- код функции -->
+            
+            <h3>вызвать</h3>
+            <textarea id="inputData" rows="4" placeholder='{"x": 5}'></textarea>  <!-- поле ввода данных -->
+            <button id="execBtn">выполнить</button>  <!-- кнопка запуска -->
+            <p id="execError" class="error"></p>  <!-- место для ошибок -->
+            <pre id="execResult" class="code"></pre>  <!-- сюда выведем результат -->
+            
+            <button id="deleteBtn" class="danger small">удалить функцию</button>  <!-- удаление -->
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        // проверяем что пользователь вошел
+        const user = getUser()  // читаем из localStorage
+        if (!user) window.location.href = "login.html"  // если нет - на вход
+        
+        // разбираем query-параметры из url (например ?id=5)
+        const params = new URLSearchParams(window.location.search)  // превращаем ?a=b в удобный объект
+        const functionId = params.get("id")  // достаем id функции (или null если нет)
+        
+        // если id есть - режим просмотра, иначе - создания
+        if (functionId) {
+            document.getElementById("viewMode").style.display = "block"  // показываем блок просмотра
+            loadFunction(functionId)  // загружаем функцию с сервера
+        } else {
+            document.getElementById("createMode").style.display = "block"  // показываем блок создания
+            document.getElementById("createBtn").addEventListener("click", createFunction)  // вешаем обработчик
+        }
+        
+        // функция загрузки и отображения существующей функции
+        async function loadFunction(id) {
+            try {
+                const f = await apiGet("/functions/" + id)  // получаем данные функции
+                document.getElementById("viewName").textContent = f.name  // имя
+                document.getElementById("viewDesc").textContent = f.description || "без описания"  // описание
+                document.getElementById("viewPrice").textContent = f.price  // цена
+                document.getElementById("viewCode").textContent = f.code  // код
+                
+                // обработчик кнопки "выполнить"
+                document.getElementById("execBtn").addEventListener("click", async () => {
+                    const errEl = document.getElementById("execError")  // куда писать ошибку
+                    const resEl = document.getElementById("execResult")  // куда писать результат
+                    errEl.textContent = ""  // очищаем старое
+                    resEl.textContent = ""  // очищаем старое
+                    
+                    let inputData = {}  // по умолчанию пустой объект
+                    try {
+                        const raw = document.getElementById("inputData").value.trim()  // берем текст
+                        if (raw) inputData = JSON.parse(raw)  // если не пусто - парсим как json
+                    } catch (e) {
+                        errEl.textContent = "input_data должен быть валидным json"  // ошибка парсинга
+                        return  // выходим
+                    }
+                    
+                    try {
+                        const result = await apiPost("/execute/" + id, { user_id: user.id, input_data: inputData })  // запускаем функцию
+                        if (result.ok) {  // если успех
+                            resEl.textContent = JSON.stringify(result.result, null, 2)  // результат красиво
+                            resEl.textContent += "\n\nосталось кредитов: " + result.credits_left  // дописываем остаток
+                        } else {  // если код упал
+                            errEl.textContent = "ошибка: " + result.error + " (осталось кредитов: " + result.credits_left + ")"
+                        }
+                    } catch (err) {
+                        errEl.textContent = err.message  // ошибка сети или 402 (мало кредитов)
+                    }
+                })
+                
+                // обработчик кнопки "удалить"
+                document.getElementById("deleteBtn").addEventListener("click", async () => {
+                    if (!confirm("точно удалить функцию?")) return  // спрашиваем подтверждение
+                    try {
+                        await apiDelete("/functions/" + id + "?user_id=" + user.id)  // удаляем на сервере
+                        window.location.href = "index.html"  // возвращаемся на главную
+                    } catch (err) {
+                        alert(err.message)  // показываем ошибку
+                    }
+                })
+            } catch (err) {
+                alert(err.message)  // не смогли загрузить - показываем
+            }
+        }
+        
+        // функция создания новой функции
+        async function createFunction() {
+            const errEl = document.getElementById("createError")  // куда писать ошибку
+            errEl.textContent = ""  // очищаем
+            
+            const body = {
+                user_id: user.id,  // id пользователя
+                name: document.getElementById("fName").value.trim(),  // имя из поля
+                description: document.getElementById("fDesc").value.trim(),  // описание из поля
+                code: document.getElementById("fCode").value,  // код из поля
+                price: parseInt(document.getElementById("fPrice").value) || 1,  // цена или 1 по умолчанию
+            }
+            
+            if (!body.name || !body.code) {  // обязательные поля
+                errEl.textContent = "заполни имя и код"  // подсказка
+                return  // выходим
+            }
+            
+            try {
+                const created = await apiPost("/functions", body)  // создаем на сервере
+                window.location.href = "function.html?id=" + created.id  // переходим к просмотру
+            } catch (err) {
+                errEl.textContent = err.message  // показываем ошибку (например, от валидатора кода)
+            }
+        }
+    </script>
+</body>
+</html>

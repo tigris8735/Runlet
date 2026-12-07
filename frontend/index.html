@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runlet — мои функции</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">  <!-- шапка с балансом и выходом -->
+            <h1>Runlet</h1>  <!-- название -->
+            <div>  <!-- блок справа -->
+                <span id="balance" class="balance">...</span>  <!-- баланс кредитов -->
+                <button id="logoutBtn" class="small">выйти</button>  <!-- выход -->
+            </div>
+        </div>
+        <p id="email" class="muted"></p>  <!-- email пользователя под шапкой -->
+        
+        <div class="row">  <!-- ряд с кнопками -->
+            <a href="function.html" class="button">+ новая функция</a>  <!-- переход на создание -->
+            <button id="topupBtn" class="small">+10 кредитов</button>  <!-- пополнение -->
+        </div>
+        
+        <div id="functionsList" class="list"></div>  <!-- сюда отрисуем список функций -->
+    </div>
+    <script src="script.js"></script>
+    <script>
+        // проверяем что пользователь вошел
+        const user = getUser()  // читаем из localStorage
+        if (!user) window.location.href = "login.html"  // если нет - на страницу входа
+        
+        // находим элементы
+        const balanceEl = document.getElementById("balance")  // где показать баланс
+        const emailEl = document.getElementById("email")  // где показать email
+        const listEl = document.getElementById("functionsList")  // контейнер списка функций
+        const logoutBtn = document.getElementById("logoutBtn")  // кнопка выхода
+        const topupBtn = document.getElementById("topupBtn")  // кнопка пополнения
+        
+        emailEl.textContent = user.email  // показываем email
+        
+        logoutBtn.addEventListener("click", logout)  // по клику выходим
+        
+        // по клику пополняем баланс на 10 кредитов
+        topupBtn.addEventListener("click", async () => {
+            try {
+                const res = await apiPost("/credits/" + user.id + "/topup", { amount: 10 })  // шлем запрос
+                balanceEl.textContent = res.credits + " кредитов"  // обновляем цифру на странице
+            } catch (err) {
+                alert(err.message)  // если ошибка - показываем
+            }
+        })
+        
+        // функция загрузки данных с сервера
+        async function refresh() {
+            try {
+                const bal = await apiGet("/credits/" + user.id)  // получаем баланс
+                balanceEl.textContent = bal.credits + " кредитов"  // показываем баланс
+                
+                const funcs = await apiGet("/functions?user_id=" + user.id)  // получаем список функций
+                listEl.innerHTML = ""  // очищаем контейнер перед отрисовкой
+                
+                if (funcs.length === 0) {  // если функций нет
+                    listEl.innerHTML = "<p class='muted'>пока нет функций. создай первую!</p>"
+                    return  // выходим
+                }
+                
+                for (const f of funcs) {  // идем по каждой функции
+                    const card = document.createElement("div")  // создаем карточку
+                    card.className = "card"  // даем ей класс для стилей
+                    card.innerHTML = `
+                        <div>
+                            <a href="function.html?id=${f.id}"><strong>${f.name}</strong></a>
+                            <p class="muted">${f.description || "без описания"}</p>
+                        </div>
+                        <div class="muted">цена: ${f.price}</div>
+                    `  // заполняем html карточки
+                    listEl.appendChild(card)  // добавляем в конец списка
+                }
+            } catch (err) {
+                alert(err.message)  // показываем ошибку если что-то упало
+            }
+        }
+        
+        refresh()  // загружаем данные при открытии страницы
+    </script>
+</body>
+</html>
