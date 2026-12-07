@@ -81,4 +81,17 @@ def init_db():  # создает таблицы если их еще нет
             created_at timestamp not null default now()
         )
     """)  # таблица истории вызовов
+
+    # ВОТ ЭТОТ БЛОК МЫ ДОБАВИЛИ:
+    execute("""
+        create table if not exists transactions (
+            id serial primary key,
+            user_id integer not null references users(id) on delete cascade,
+            amount integer not null,
+            reason text not null,
+            function_id integer references functions(id) on delete set null,
+            created_at timestamp not null default now()
+        )
+    """)  # таблица истории изменения баланса (пополнения и списания)
+
     print("таблицы созданы или уже существовали")  # сообщение что база готова
