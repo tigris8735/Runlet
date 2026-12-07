@@ -20,7 +20,6 @@ services:
   - type: web
     name: runlet-frontend
     runtime: static
-    plan: free
     rootDir: frontend
     staticPublishPath: .
-    buildCommand: ""
+    buildCommand: "
