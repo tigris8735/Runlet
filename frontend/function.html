@@ -13,22 +13,63 @@
             <a href="index.html" class="button small">← назад</a>
         </div>
         
-        <!-- режим создания -->
-        <div id="createMode" style="display:none">
+        <!-- режим создания новой функции -->
+        <div id="createMode" style="display:none"> 
             <h2>новая функция</h2>
             <input id="fName" placeholder="имя функции (например run)"> 
             <input id="fDesc" placeholder="описание (необязательно)"> 
             
-            <p class="hint">💡 <b>Подсказка:</b> напиши функцию на Python с именем <code>run</code>. Она должна принимать аргумент <code>data</code> (словарь) и возвращать результат.</p>
+            <div class="hint" style="border-left-color: #93c5fd; margin-bottom: 15px;">
+                <b>💡 Как писать код:</b><br>
+                1. Создай функцию с именем, которое ты указал выше (например, <code>run</code>).<br>
+                2. Она должна принимать один аргумент <code>data</code> (это будет словарь из JSON, который ты передашь).<br>
+                3. Верни результат через <code>return</code> (число, строку, словарь или список).
+            </div>
+
+            <!-- РАСКРЫВАЮЩИЙСЯ СПИСОК ДОСТУПНЫХ БИБЛИОТЕК -->
+            <details class="doc-details">
+                <summary>📚 Список доступных библиотек и функций (нажми, чтобы раскрыть)</summary>
+                <div class="doc-content">
+                    <p class="muted" style="margin-bottom: 10px;">Импортировать модули через <code>import</code> нельзя. Вместо этого используй их напрямую:</p>
+                    
+                    <h4>Встроенные функции Python:</h4>
+                    <ul>
+                        <li><code>len(x)</code> — длина строки или списка</li>
+                        <li><code>max(x), min(x), sum(x)</code> — максимум, минимум и сумма в списке</li>
+                        <li><code>abs(x)</code> — модуль числа</li>
+                        <li><code>round(x, n)</code> — округление</li>
+                        <li><code>int(), float(), str(), list(), dict()</code> — преобразование типов</li>
+                        <li><code>sorted(x)</code> — сортировка</li>
+                    </ul>
+
+                    <h4>Доступные библиотеки:</h4>
+                    <ul>
+                        <li><code>math</code> — математика (<code>math.sqrt()</code>, <code>math.pi</code>, <code>math.sin()</code>)</li>
+                        <li><code>json</code> — работа с JSON (<code>json.dumps()</code>, <code>json.loads()</code>)</li>
+                        <li><code>time</code> — время (<code>time.time()</code>, <code>time.sleep()</code>)</li>
+                        <li><code>random</code> — случайные числа (<code>random.randint(1, 10)</code>, <code>random.choice()</code>)</li>
+                        <li><code>datetime</code> — даты (<code>datetime.datetime.now()</code>)</li>
+                        <li><code>collections</code> — структуры данных (<code>collections.Counter()</code>)</li>
+                        <li><code>http</code> — статусы HTTP (<code>http.HTTPStatus.OK</code>)</li>
+                    </ul>
+
+                    <h4>🌐 Сетевые запросы (urllib):</h4>
+                    <p>Ты можешь вызывать <b>свои же функции</b> на этой платформе. Обращаться к другим сайтам в интернете запрещено.</p>
+                    <pre style="background:#0e1117; padding:10px; border-radius:4px; font-size:12px; margin-top:5px;">
+req = urllib.Request("https://ваш-домен.onrender.com/execute/8", data=json.dumps({"user_id": 1, "input_data": {}}).encode(), method="POST")
+req.add_header("Content-Type", "application/json")
+response = urllib.urlopen(req)</pre>
+                </div>
+            </details>
+
             <textarea id="fCode" rows="8" placeholder="def run(data):&#10;    x = data.get('x', 0)&#10;    return x * 2"></textarea>
             
             <input id="fPrice" type="number" value="1" min="1" placeholder="цена за вызов"> 
             <button id="createBtn">создать</button> 
             <p id="createError" class="error"></p> 
-            <p class="muted">код проверяется на безопасность. разрешены только функции без импортов.</p>
         </div>
         
-        <!-- режим просмотра и вызова -->
+        <!-- режим просмотра и вызова существующей функции -->
         <div id="viewMode" style="display:none">
             <h2 id="viewName"></h2> 
             <p id="viewDesc" class="muted"></p> 
@@ -37,9 +78,9 @@
             <h3>исходный код</h3>
             <pre id="viewCode" class="code"></pre> 
             
-            <div class="card" style="flex-direction: column; align-items: flex-start;">
+            <div class="card" style="flex-direction: column; align-items: flex-start; background: #151a24;">
                 <h3>🚀 Твой API готов!</h3>
-                <p class="muted">Ты можешь вызывать эту функцию из своего кода по этому адресу:</p>
+                <p class="muted">Вызывай эту функцию из любого языка программирования:</p>
                 <pre id="apiEndpoint" class="code" style="width:100%; color:#6ee7b7;"></pre>
                 
                 <p class="muted" style="margin-top:10px;">Пример запроса через curl:</p>
@@ -47,7 +88,10 @@
             </div>
             
             <h3>тестовый вызов</h3>
-            <p class="hint">💡 <b>Подсказка:</b> введи данные в формате JSON. Например: <code>{"x": 5}</code></p>
+            <div class="hint">
+                <b>💡 Что вводить:</b> Данные в формате JSON. Они попадут в функцию как аргумент <code>data</code>.<br>
+                Например, если в коде написано <code>data.get('x')</code>, то введи: <code>{"x": 5}</code>
+            </div>
             <textarea id="inputData" rows="4" placeholder='{"x": 5}'></textarea> 
             <button id="execBtn">выполнить</button> 
             <p id="execError" class="error"></p> 
@@ -80,11 +124,9 @@
                 document.getElementById("viewPrice").textContent = f.price 
                 document.getElementById("viewCode").textContent = f.code 
                 
-                // Генерируем реальный URL эндпоинта
                 const endpointUrl = apiUrl + "/execute/" + id
                 document.getElementById("apiEndpoint").textContent = "POST " + endpointUrl
                 
-                // Генерируем пример curl запроса
                 const curlCmd = `curl -X POST ${endpointUrl} \\\n  -H "Content-Type: application/json" \\\n  -d '{"user_id": ${user.id}, "input_data": {"x": 5}}'`
                 document.getElementById("curlExample").textContent = curlCmd
                 

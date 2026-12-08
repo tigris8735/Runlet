@@ -8,81 +8,108 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">  <!-- шапка с балансом и выходом -->
-            <h1>Runlet</h1>  <!-- название -->
-            <div>  <!-- блок справа -->
-                <span id="balance" class="balance">...</span>  <!-- баланс кредитов -->
-                <button id="logoutBtn" class="small">выйти</button>  <!-- выход -->
+        <div class="header">
+            <h1>Runlet</h1>
+            <div>
+                <span id="balance" class="balance">...</span>
+                <button id="logoutBtn" class="small">выйти</button>
             </div>
         </div>
-        <p id="email" class="muted"></p>  <!-- email пользователя под шапкой -->
+        <p id="email" class="muted"></p>
         
-        <div class="row">  <!-- ряд с кнопками -->
-            <a href="function.html" class="button">+ новая функция</a>  <!-- переход на создание -->
-            <button id="topupBtn" class="small">+10 кредитов</button>  <!-- пополнение -->
+        <!-- блок с объяснением как это работает -->
+        <div class="card" style="flex-direction: column; align-items: flex-start; background: #151a24; margin-bottom: 20px;">
+            <h3 style="margin-top: 0; color: #6ee7b7;">Что такое Runlet?</h3>
+            <p class="muted" style="margin-bottom: 15px; line-height: 1.5;">
+                Это платформа, которая превращает ваш Python-код в полноценный веб-сервис (API). 
+                Вам не нужно настраивать серверы или писать бэкенд. Просто напишите функцию, а мы дадим вам готовую ссылку, на которую можно отправлять запросы из любого приложения.
+            </p>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 5px; width: 100%;">
+                <div style="flex: 1; min-width: 200px; background: #0e1117; padding: 15px; border-radius: 6px; border: 1px solid #333;">
+                    <span style="color: #93c5fd; font-weight: bold; font-size: 16px;">1. Пиши код</span>
+                    <p class="muted" style="font-size: 13px; margin-top: 5px;">Создай функцию на Python, которая принимает данные и возвращает результат.</p>
+                </div>
+                <div style="flex: 1; min-width: 200px; background: #0e1117; padding: 15px; border-radius: 6px; border: 1px solid #333;">
+                    <span style="color: #93c5fd; font-weight: bold; font-size: 16px;">2. Получи API</span>
+                    <p class="muted" style="font-size: 13px; margin-top: 5px;">Мы упакуем код в безопасную песочницу и выдадим готовый URL для запросов.</p>
+                </div>
+                <div style="flex: 1; min-width: 200px; background: #0e1117; padding: 15px; border-radius: 6px; border: 1px solid #333;">
+                    <span style="color: #93c5fd; font-weight: bold; font-size: 16px;">3. Плати за вызовы</span>
+                    <p class="muted" style="font-size: 13px; margin-top: 5px;">Каждый запуск функции стоит кредиты. Это защищает сервер от спама и зависаний.</p>
+                </div>
+            </div>
+            
+            <div class="hint" style="margin-top: 20px; width: 100%; border-left-color: #6ee7b7;">
+                <b>🛡️ Безопасность превыше всего:</b> Мы не запускаем код на нашем основном сервере. Каждая функция изолирована в отдельном процессе, имеет лимит памяти (512 МБ) и времени (5 секунд). А перед запуском код проверяется анализатором на запрещенные команды.
+            </div>
         </div>
         
-        <div id="functionsList" class="list"></div>  <!-- сюда отрисуем список функций -->
+        <div class="row">
+            <a href="function.html" class="button">+ новая функция</a>
+            <button id="topupBtn" class="small">+10 кредитов</button>
+        </div>
+        
+        <div id="functionsList" class="list"></div>
     </div>
     <script src="script.js"></script>
     <script>
         // проверяем что пользователь вошел
-        const user = getUser()  // читаем из localStorage
-        if (!user) window.location.href = "login.html"  // если нет - на страницу входа
+        const user = getUser() 
+        if (!user) window.location.href = "login.html" 
         
         // находим элементы
-        const balanceEl = document.getElementById("balance")  // где показать баланс
-        const emailEl = document.getElementById("email")  // где показать email
-        const listEl = document.getElementById("functionsList")  // контейнер списка функций
-        const logoutBtn = document.getElementById("logoutBtn")  // кнопка выхода
-        const topupBtn = document.getElementById("topupBtn")  // кнопка пополнения
+        const balanceEl = document.getElementById("balance") 
+        const emailEl = document.getElementById("email") 
+        const listEl = document.getElementById("functionsList") 
+        const logoutBtn = document.getElementById("logoutBtn") 
+        const topupBtn = document.getElementById("topupBtn") 
         
-        emailEl.textContent = user.email  // показываем email
-        
-        logoutBtn.addEventListener("click", logout)  // по клику выходим
+        emailEl.textContent = user.email 
+        logoutBtn.addEventListener("click", logout) 
         
         // по клику пополняем баланс на 10 кредитов
         topupBtn.addEventListener("click", async () => {
             try {
-                const res = await apiPost("/credits/" + user.id + "/topup", { amount: 10 })  // шлем запрос
-                balanceEl.textContent = res.credits + " кредитов"  // обновляем цифру на странице
+                const res = await apiPost("/credits/" + user.id + "/topup", { amount: 10 }) 
+                balanceEl.textContent = res.credits + " кредитов" 
             } catch (err) {
-                alert(err.message)  // если ошибка - показываем
+                alert(err.message) 
             }
         })
         
         // функция загрузки данных с сервера
         async function refresh() {
             try {
-                const bal = await apiGet("/credits/" + user.id)  // получаем баланс
-                balanceEl.textContent = bal.credits + " кредитов"  // показываем баланс
+                const bal = await apiGet("/credits/" + user.id) 
+                balanceEl.textContent = bal.credits + " кредитов" 
                 
-                const funcs = await apiGet("/functions?user_id=" + user.id)  // получаем список функций
-                listEl.innerHTML = ""  // очищаем контейнер перед отрисовкой
+                const funcs = await apiGet("/functions?user_id=" + user.id) 
+                listEl.innerHTML = "" 
                 
-                if (funcs.length === 0) {  // если функций нет
+                if (funcs.length === 0) { 
                     listEl.innerHTML = "<p class='muted'>пока нет функций. создай первую!</p>"
-                    return  // выходим
+                    return 
                 }
                 
-                for (const f of funcs) {  // идем по каждой функции
-                    const card = document.createElement("div")  // создаем карточку
-                    card.className = "card"  // даем ей класс для стилей
+                for (const f of funcs) { 
+                    const card = document.createElement("div") 
+                    card.className = "card" 
                     card.innerHTML = `
                         <div>
                             <a href="function.html?id=${f.id}"><strong>${f.name}</strong></a>
                             <p class="muted">${f.description || "без описания"}</p>
                         </div>
                         <div class="muted">цена: ${f.price}</div>
-                    `  // заполняем html карточки
-                    listEl.appendChild(card)  // добавляем в конец списка
+                    ` 
+                    listEl.appendChild(card) 
                 }
             } catch (err) {
-                alert(err.message)  // показываем ошибку если что-то упало
+                alert(err.message) 
             }
         }
         
-        refresh()  // загружаем данные при открытии страницы
+        refresh() 
     </script>
 </body>
 </html>

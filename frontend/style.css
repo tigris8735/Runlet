@@ -1,35 +1,35 @@
 * {  /* применяем ко всем элементам */
-    box-sizing: border-box;  /* ширина включает отступы и рамку - так удобнее */
-    margin: 0;  /* убираем внешние отступы по умолчанию */
-    padding: 0;  /* убираем внутренние отступы по умолчанию */
+    box-sizing: border-box;  /* ширина включает отступы и рамку */
+    margin: 0;  /* убираем внешние отступы */
+    padding: 0;  /* убираем внутренние отступы */
 }
 
 body {  /* стили всей страницы */
     background: #0e1117;  /* темный фон */
     color: #e6e6e6;  /* светлый текст */
-    font-family: monospace, monospace;  /* моноширинный шрифт - "хакерский" вид */
+    font-family: monospace, monospace;  /* моноширинный шрифт */
     padding: 20px;  /* отступы от краев окна */
-    line-height: 1.6;  /* межстрочный интервал для читаемости */
+    line-height: 1.6;  /* межстрочный интервал */
 }
 
-.container {  /* основной контейнер контента */
+.container {  /* основной контейнер */
     max-width: 800px;  /* ограничиваем ширину */
     margin: 0 auto;  /* центрируем по горизонтали */
 }
 
 .center {  /* для страницы входа */
     text-align: center;  /* выравниваем текст по центру */
-    padding-top: 100px;  /* отступ сверху чтобы не прилипало к краю */
+    padding-top: 100px;  /* отступ сверху */
 }
 
 h1 {  /* главный заголовок */
-    color: #6ee7b7;  /* зеленый - цвет runlet */
-    margin-bottom: 10px;  /* отступ снизу */
+    color: #6ee7b7;  /* зеленый */
+    margin-bottom: 10px;
 }
 
 h2 {  /* подзаголовки */
     color: #93c5fd;  /* голубой */
-    margin: 20px 0 10px;  /* отступы сверху и снизу */
+    margin: 20px 0 10px;
 }
 
 h3 {  /* заголовки третьего уровня */
@@ -49,13 +49,13 @@ a:hover {  /* при наведении на ссылку */
 .header {  /* шапка страницы */
     display: flex;  /* элементы в одну строку */
     justify-content: space-between;  /* разносим по краям */
-    align-items: center;  /* выравниваем по центру вертикали */
+    align-items: center;  /* выравниваем по центру */
     margin-bottom: 20px;
-    border-bottom: 1px solid #333;  /* тонкая линия снизу */
+    border-bottom: 1px solid #333;  /* линия снизу */
     padding-bottom: 15px;
 }
 
-.row {  /* горизонтальный ряд элементов */
+.row {  /* горизонтальный ряд */
     display: flex;  /* в одну строку */
     gap: 10px;  /* отступ между элементами */
     margin: 20px 0;
@@ -63,22 +63,22 @@ a:hover {  /* при наведении на ссылку */
 }
 
 input, textarea, button {  /* общее для полей и кнопок */
-    font-family: monospace, monospace;  /* тот же моноширинный шрифт */
-    font-size: 14px;  /* одинаковый размер */
+    font-family: monospace, monospace;  /* моноширинный шрифт */
+    font-size: 14px;  /* размер */
 }
 
-input, textarea {  /* поля ввода и текстовые области */
-    background: #1a1f2e;  /* темный фон полей */
+input, textarea {  /* поля ввода и области */
+    background: #1a1f2e;  /* темный фон */
     color: #e6e6e6;  /* светлый текст */
-    border: 1px solid #333;  /* тонкая рамка */
-    border-radius: 4px;  /* скругленные углы */
+    border: 1px solid #333;  /* рамка */
+    border-radius: 4px;  /* скругление */
     padding: 10px;  /* отступы внутри */
-    width: 100%;  /* на всю ширину контейнера */
-    margin: 5px 0;  /* небольшие отступы сверху и снизу */
+    width: 100%;  /* на всю ширину */
+    margin: 5px 0;  /* отступы сверху и снизу */
 }
 
-textarea {  /* только для текстовых областей */
-    resize: vertical;  /* растягивать можно только вниз */
+textarea {
+    resize: vertical;  /* растягивать только вниз */
 }
 
 button, .button {  /* кнопки и ссылки-кнопки */
@@ -87,87 +87,139 @@ button, .button {  /* кнопки и ссылки-кнопки */
     border: none;  /* без рамки */
     border-radius: 4px;
     padding: 10px 20px;
-    cursor: pointer;  /* курсор-рука при наведении */
-    font-weight: bold;  /* жирный текст */
-    text-decoration: none;  /* без подчеркивания для ссылок-кнопок */
-    display: inline-block;  /* чтобы ссылка вела себя как кнопка */
+    cursor: pointer;  /* курсор-рука */
+    font-weight: bold;  /* жирный */
+    text-decoration: none;  /* без подчеркивания */
+    display: inline-block;  /* как блок */
 }
 
-button:hover, .button:hover {  /* при наведении */
+button:hover, .button:hover {
     background: #34d399;  /* чуть темнее */
 }
 
-button.small {  /* маленькие кнопки */
+button.small {
     padding: 6px 12px;
     font-size: 12px;
 }
 
-button.danger {  /* кнопка удаления */
+button.danger {
     background: #ef4444;  /* красная */
     color: white;
-    margin-top: 20px;  /* отступ сверху */
+    margin-top: 20px;
 }
 
 button.danger:hover {
     background: #dc2626;
 }
 
-.muted {  /* приглушенный серый текст */
+.muted {
     color: #888;
     font-size: 13px;
 }
 
-.error {  /* сообщения об ошибках */
-    color: #ef4444;  /* красные */
-    min-height: 20px;  /* резервируем место чтобы не "прыгало" */
+.error {
+    color: #ef4444;  /* красные ошибки */
+    min-height: 20px;
     margin: 10px 0;
 }
 
-.card {  /* карточка функции в списке */
+.card {
     background: #1a1f2e;
     border: 1px solid #333;
     border-radius: 6px;
     padding: 15px;
     margin: 10px 0;
-    display: flex;  /* имя слева, цена справа */
+    display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-.list {  /* контейнер списка */
+.list {
     margin-top: 20px;
 }
 
-.code {  /* блок кода и результатов */
+.code {
     background: #1a1f2e;
     border: 1px solid #333;
     border-radius: 4px;
     padding: 15px;
-    overflow-x: auto;  /* если длинно - горизонтальный скролл */
+    overflow-x: auto;  /* скролл если длинно */
     font-size: 13px;
-    white-space: pre-wrap;  /* переносим длинные строки */
-    word-break: break-all;  /* ломаем длинные слова */
+    white-space: pre-wrap;  /* перенос строк */
+    word-break: break-all;
 }
 
-.balance {  /* баланс кредитов в шапке */
+.balance {
     color: #6ee7b7;  /* зеленый */
     font-weight: bold;
-    margin-right: 15px;  /* отступ до кнопки выхода */
+    margin-right: 15px;
 }
 
+/* --- СТИЛИ ДЛЯ ПОДСКАЗОК И ДОКУМЕНТАЦИИ --- */
+
 .hint {
-    background: #1a1f2e; /* темный фон */
-    border-left: 3px solid #fbbf24; /* желтая полоска слева */
-    padding: 10px; /* отступы внутри */
-    margin: 10px 0; /* отступы снаружи */
-    font-size: 13px; /* размер шрифта */
-    color: #ccc; /* цвет текста */
-    border-radius: 0 4px 4px 0; /* скругление правых углов */
+    background: #1a1f2e; 
+    border-left: 3px solid #fbbf24; 
+    padding: 10px; 
+    margin: 10px 0; 
+    font-size: 13px; 
+    color: #ccc; 
+    border-radius: 0 4px 4px 0; 
 }
 
 .hint code {
-    color: #6ee7b7; /* зеленый цвет для кода внутри подсказки */
-    background: #0e1117; /* фон для кода */
-    padding: 2px 5px; /* небольшие отступы */
-    border-radius: 3px; /* скругление */
+    color: #6ee7b7; 
+    background: #0e1117; 
+    padding: 2px 5px; 
+    border-radius: 3px; 
+}
+
+.doc-details {
+    background: #1a1f2e; 
+    border: 1px solid #333; 
+    border-radius: 6px; 
+    margin-bottom: 15px; 
+    padding: 10px 15px; 
+}
+
+.doc-details summary {
+    cursor: pointer; 
+    color: #fbbf24; 
+    font-weight: bold; 
+    outline: none; 
+}
+
+.doc-details summary:hover {
+    color: #fcd34d; 
+}
+
+.doc-content {
+    margin-top: 15px; 
+    padding-top: 15px; 
+    border-top: 1px solid #333; 
+}
+
+.doc-content h4 {
+    color: #93c5fd; 
+    margin: 15px 0 5px 0; 
+    font-size: 14px; 
+}
+
+.doc-content ul {
+    margin: 0 0 10px 20px; 
+    padding: 0; 
+    font-size: 13px; 
+    color: #ccc; 
+}
+
+.doc-content li {
+    margin-bottom: 5px; 
+}
+
+.doc-content code {
+    color: #6ee7b7; 
+    background: #0e1117; 
+    padding: 2px 4px; 
+    border-radius: 3px; 
+    font-family: monospace; 
 }
