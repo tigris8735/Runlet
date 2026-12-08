@@ -42,3 +42,4 @@ async function apiRequest(method, path, body) {
 function apiGet(path) { return apiRequest("GET", path) }  // get запрос
 function apiPost(path, body) { return apiRequest("POST", path, body) }  // post запрос
 function apiDelete(path) { return apiRequest("DELETE", path) }  // delete запрос
+function apiPut(path, body) { return apiRequest("PUT", path, body) } // put запрос

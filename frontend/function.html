@@ -13,9 +13,9 @@
             <a href="index.html" class="button small">← назад</a>
         </div>
         
-        <!-- режим создания новой функции -->
-        <div id="createMode" style="display:none"> 
-            <h2>новая функция</h2>
+        <!-- РЕЖИМ ФОРМЫ (используется и для создания, и для редактирования) -->
+        <div id="formMode" style="display:none"> 
+            <h2 id="formTitle">новая функция</h2>
             <input id="fName" placeholder="имя функции (например run)"> 
             <input id="fDesc" placeholder="описание (необязательно)"> 
             
@@ -26,7 +26,6 @@
                 3. Верни результат через <code>return</code> (число, строку, словарь или список).
             </div>
 
-            <!-- РАСКРЫВАЮЩИЙСЯ СПИСОК ДОСТУПНЫХ БИБЛИОТЕК -->
             <details class="doc-details">
                 <summary>Список доступных библиотек и функций (нажми, чтобы раскрыть)</summary>
                 <div class="doc-content">
@@ -63,17 +62,20 @@ response = urllib.urlopen(req)</pre>
             </details>
 
             <p class="hint" style="border-left-color: #fbbf24; margin-top: 10px;">
-                <b>Горячие клавиши:</b> Внутри редактора кода клавиша <code>Tab</code> добавляет отступ. Чтобы выйти из редактора (переключиться на другое поле), нажмите <code>Escape</code>. Запустить создание — <code>Ctrl + Enter</code>.
+                <b>Горячие клавиши:</b> Внутри редактора кода клавиша <code>Tab</code> добавляет отступ. Чтобы выйти из редактора, нажмите <code>Escape</code>. Сохранить/Создать — <code>Ctrl + Enter</code>.
             </p>
 
             <textarea id="fCode" rows="8" placeholder="def run(data):&#10;    x = data.get('x', 0)&#10;    return x * 2"></textarea>
             
             <input id="fPrice" type="number" value="1" min="1" placeholder="цена за вызов"> 
-            <button id="createBtn">создать</button> 
-            <p id="createError" class="error"></p> 
+            <div class="row">
+                <button id="saveBtn">создать</button> 
+                <button id="cancelBtn" class="small" style="display:none; background:#444; color:white;">отмена</button>
+            </div>
+            <p id="formError" class="error"></p> 
         </div>
         
-        <!-- режим просмотра и вызова существующей функции -->
+        <!-- РЕЖИМ ПРОСМОТРА -->
         <div id="viewMode" style="display:none">
             <h2 id="viewName"></h2> 
             <p id="viewDesc" class="muted"></p> 
@@ -106,7 +108,10 @@ response = urllib.urlopen(req)</pre>
             <p id="execError" class="error"></p> 
             <pre id="execResult" class="code"></pre> 
             
-            <button id="deleteBtn" class="danger small">удалить функцию</button> 
+            <div class="row" style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px;">
+                <button id="editBtn" class="small">редактировать</button>
+                <button id="deleteBtn" class="danger small">удалить функцию</button> 
+            </div>
         </div>
     </div>
     <script src="script.js"></script>
@@ -123,42 +128,35 @@ response = urllib.urlopen(req)</pre>
             if (!textarea) return
 
             textarea.addEventListener("keydown", function(e) {
-                // если нажат TAB
                 if (e.key === "Tab") {
-                    e.preventDefault() // отменяем стандартное переключение фокуса
+                    e.preventDefault()
                     const start = this.selectionStart
                     const end = this.selectionEnd
-                    // вставляем 4 пробела вместо таба
                     this.value = this.value.substring(0, start) + "    " + this.value.substring(end)
-                    // ставим курсор после пробелов
                     this.selectionStart = this.selectionEnd = start + 4
                 }
-                // если нажат ESCAPE
                 else if (e.key === "Escape") {
-                    this.blur() // убираем фокус с поля (теперь TAB будет переключать поля)
+                    this.blur()
                 }
-                // если нажат Ctrl+Enter (или Cmd+Enter на Mac)
                 else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault()
-                    if (textareaId === "fCode" && document.getElementById("createBtn")) {
-                        document.getElementById("createBtn").click()
-                    } else if (textareaId === "inputData" && document.getElementById("execBtn")) {
-                        document.getElementById("execBtn").click()
-                    }
+                    if (textareaId === "fCode") document.getElementById("saveBtn").click()
+                    else if (textareaId === "inputData") document.getElementById("execBtn").click()
                 }
             })
         }
 
-        // подключаем редактор к полям
         setupCodeEditor("fCode")
         setupCodeEditor("inputData")
 
+        // ЕСЛИ ЕСТЬ ID, ЗНАЧИТ МЫ СМОТРИМ ФУНКЦИЮ
         if (functionId) {
             document.getElementById("viewMode").style.display = "block" 
             loadFunction(functionId) 
         } else {
-            document.getElementById("createMode").style.display = "block" 
-            document.getElementById("createBtn").addEventListener("click", createFunction) 
+            // ИНАЧЕ - СОЗДАЕМ НОВУЮ
+            document.getElementById("formMode").style.display = "block" 
+            document.getElementById("saveBtn").addEventListener("click", saveFunction) 
         }
         
         async function loadFunction(id) {
@@ -203,6 +201,32 @@ response = urllib.urlopen(req)</pre>
                     }
                 })
                 
+                // ОБРАБОТЧИК КНОПКИ РЕДАКТИРОВАНИЯ
+                document.getElementById("editBtn").addEventListener("click", () => {
+                    // скрываем просмотр
+                    document.getElementById("viewMode").style.display = "none"
+                    document.getElementById("formMode").style.display = "block"
+                    
+                    // меняем заголовок и кнопку
+                    document.getElementById("formTitle").textContent = "редактирование функции"
+                    document.getElementById("saveBtn").textContent = "сохранить"
+                    document.getElementById("cancelBtn").style.display = "inline-block"
+                    
+                    // заполняем поля старыми данными
+                    document.getElementById("fName").value = f.name
+                    document.getElementById("fDesc").value = f.description
+                    document.getElementById("fCode").value = f.code
+                    document.getElementById("fPrice").value = f.price
+                    
+                    // вешаем обработчики на сохранение и отмену
+                    document.getElementById("saveBtn").onclick = saveFunction
+                    
+                    document.getElementById("cancelBtn").addEventListener("click", () => {
+                        document.getElementById("formMode").style.display = "none"
+                        document.getElementById("viewMode").style.display = "block"
+                    })
+                })
+                
                 document.getElementById("deleteBtn").addEventListener("click", async () => {
                     if (!confirm("точно удалить функцию?")) return 
                     try {
@@ -217,8 +241,9 @@ response = urllib.urlopen(req)</pre>
             }
         }
         
-        async function createFunction() {
-            const errEl = document.getElementById("createError") 
+        // ЕДИНАЯ ФУНКЦИЯ ДЛЯ СОХРАНЕНИЯ (СОЗДАНИЕ ИЛИ РЕДАКТИРОВАНИЕ)
+        async function saveFunction() {
+            const errEl = document.getElementById("formError") 
             errEl.textContent = "" 
             
             const body = {
@@ -235,8 +260,15 @@ response = urllib.urlopen(req)</pre>
             }
             
             try {
-                const created = await apiPost("/functions", body) 
-                window.location.href = "function.html?id=" + created.id 
+                if (functionId) {
+                    // если мы в режиме редактирования, шлем PUT запрос
+                    await apiPut("/functions/" + functionId, body)
+                    window.location.reload() // перезагружаем страницу, чтобы увидеть обновления
+                } else {
+                    // если создаем, шлем POST запрос
+                    const created = await apiPost("/functions", body) 
+                    window.location.href = "function.html?id=" + created.id 
+                }
             } catch (err) {
                 errEl.textContent = err.message 
             }
