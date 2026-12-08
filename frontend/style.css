@@ -154,3 +154,20 @@ button.danger:hover {
     font-weight: bold;
     margin-right: 15px;  /* отступ до кнопки выхода */
 }
+
+.hint {
+    background: #1a1f2e; /* темный фон */
+    border-left: 3px solid #fbbf24; /* желтая полоска слева */
+    padding: 10px; /* отступы внутри */
+    margin: 10px 0; /* отступы снаружи */
+    font-size: 13px; /* размер шрифта */
+    color: #ccc; /* цвет текста */
+    border-radius: 0 4px 4px 0; /* скругление правых углов */
+}
+
+.hint code {
+    color: #6ee7b7; /* зеленый цвет для кода внутри подсказки */
+    background: #0e1117; /* фон для кода */
+    padding: 2px 5px; /* небольшие отступы */
+    border-radius: 3px; /* скругление */
+}

@@ -55,6 +55,7 @@ def init_db():  # создает таблицы если их еще нет
         create table if not exists users (
             id serial primary key,
             email text unique not null,
+            password text not null default '',
             credits integer not null default 10,
             created_at timestamp not null default now()
         )
